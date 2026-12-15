@@ -12,22 +12,22 @@ Agradecimientos a toda la comunidad que ha hecho posible esto, desde los creador
 ## Crear su propio repositorio o fork
 Card Wars usa Unity 2017.4.40f1. No requiere alguna otra dependencia.
 
-## Pasos importantes
+# Pasos importantes
 
-# 1.- Descargar UnityHubSetup (Opcional)
+## 1.- Descargar UnityHubSetup (Opcional)
 Eso es para descargar la versión específica requerida.
 
-# 2.- Descargamos la versión de Unity 
+## 2.- Descargamos la versión de Unity 
 Buscando los archivos de descarga de su página o sin UnityHubSetup se puede encontrar el programa en su página oficial de Unity.
 
-# 3.- Clonar el proyecto o fork de GitHub o independiente
+## 3.- Clonar el proyecto o fork de GitHub o independiente
 Se deben contar con los archivos necesarios, se pueden elegir desde disco, o desde el repositorio.
 
-# 4.- Abrir el proyecto con la versión de Unity
+## 4.- Abrir el proyecto con la versión de Unity
 Al abrirlo por primera vez, este va a configurar lo necesario para así empezar a hacer mágia, por mi parte agregaré el de producción, el Guerra de cartas OG voces inglés y el proyecto de pruebas, que es el encargado de hacer locuras sin afectar el proyecto en caso de un error.
 
-# 5.- Empezar a experimentar
+## 5.- Empezar a experimentar
 Para abrir el juego, no basta con abrir el launcher y darle play, también hay que abrir la escena del juego, estás en Assets/Scene/Scenes abrir la escena StartupScene.unity, con esto se podrá abrir el juego.
 
-# 6.- ¡A jugar se ha dicho!
+## 6.- ¡A jugar se ha dicho!
 Ahora lo tenemos listo y configurado, hora de la pachanga, de cartas y aventura.
