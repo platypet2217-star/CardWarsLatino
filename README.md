@@ -11,3 +11,5 @@ Agradecimientos a toda la comunidad que ha hecho posible esto, desde los creador
 
 ## Crear su propio repositorio o fork
 Card Wars usa Unity 2017.4.40f1. No requiere alguna otra dependencia.
+
+Creo que agregaré más instrucciones próximamente, me olvide de como subirlo ya compilado, aún así lo recordaré y modificaré este texto.
