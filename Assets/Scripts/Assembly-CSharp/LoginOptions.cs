@@ -43,7 +43,7 @@ public class LoginOptions : MonoBehaviour
             mOKButtonCollider = OKButton.GetComponent<BoxCollider>();
         }
 
-        (transform.Find("Labels/Label_Header").gameObject.GetComponent<UILabel>()).text = "Register/Login";
+        (transform.Find("Labels/Label_Header").gameObject.GetComponent<UILabel>()).text = "Registrarse/Iniciar sesión";
 
     }
 

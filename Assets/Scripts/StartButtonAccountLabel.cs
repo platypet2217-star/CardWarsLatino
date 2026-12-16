@@ -11,9 +11,9 @@ public class StartButtonAccountLabel : MonoBehaviour {
 
 		if (PlayerName == "ua" || PlayerName == string.Empty)
 		{
-			PlayerName = "Guest";
+			PlayerName = "Invitado";
 		}
-		GetComponent<UILabel>().text = "Logged in as " + PlayerName;
+		GetComponent<UILabel>().text = "Sesión iniciada como " + PlayerName;
 
 	}
 	

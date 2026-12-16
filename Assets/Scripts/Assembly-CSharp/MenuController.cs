@@ -120,15 +120,61 @@ public class MenuController : ReloadHandler
 
 	public GameObject FCMapButton;
 
-    public GameObject QuitDialog;
+	public GameObject QuitDialog;
 
-    private MenuStartupStates MenuStartupState;
+	private MenuStartupStates MenuStartupState;
 
 	private bool mainMenuFlowActive;
 
 	private bool gachaFlowActive;
 
 	public bool hasAwardStuff;
+
+	// Arrastrarás aquí tu botón desde el Inspector de Unity
+	public GameObject SkipTutorialButton;
+
+	// Este método se ejecutará al hacer clic en el botón
+	public void OnSkipTutorialClick()
+	{
+		// 1. Detiene el audio del tutorial si está sonando
+		if (TutorialMonitor.Instance != null)
+		{
+			TutorialMonitor.Instance.StopTutorialAudio();
+		}
+
+		// 2. Cierra popups, flechas y desbloquea toda la interfaz (SLOTUI / UICamera)
+		CWTutorialSkip.CloseTutorialPopup(SkipTutorialButton, true, null, false);
+
+		// 3. Marca TODOS los tutoriales como completados y guarda la partida
+		if (TutorialManager.Instance != null)
+		{
+			TutorialManager.Instance.CompleteAllTutorials();
+		}
+
+		// 4. Oculta el botón de saltar tutorial porque ya no es necesario
+		if (SkipTutorialButton != null)
+		{
+			SkipTutorialButton.SetActive(false);
+		}
+
+		PlayerInfoScript pinfo = PlayerInfoScript.GetInstance();
+		if (pinfo != null && pinfo.DeckManager != null)
+		{
+			// Verifica que no tengas ya un edificio (como Building_ComfyCave) y que el tutorial/nivel 1 no se haya completado
+			if (!pinfo.DeckManager.HasCard(CardType.Building))
+			{
+				CardForm comfyCaveForm = CardDataManager.Instance.GetCard("Building_ComfyCave");
+				if (comfyCaveForm != null)
+				{
+					CardItem comfyCaveItem = new CardItem(comfyCaveForm);
+					pinfo.DeckManager.AddCard(comfyCaveItem);
+				}
+			}
+		}
+
+		TFUtils.DebugLog("Tutoriales saltados y guardados correctamente.");
+	}
+
 
 	private void Awake()
 	{
@@ -151,12 +197,12 @@ public class MenuController : ReloadHandler
 
 	private void Update()
 	{
-        if (Input.GetKeyDown(KeyCode.Escape))
-        {
+		if (Input.GetKeyDown(KeyCode.Escape))
+		{
 			SwitchToQuit();
-        }
+		}
 
-        if (MenuStartupState == MenuStartupStates.Startup_Complete)
+		if (MenuStartupState == MenuStartupStates.Startup_Complete)
 		{
 			return;
 		}
@@ -258,18 +304,18 @@ public class MenuController : ReloadHandler
 	{
 		switch (returnMenu)
 		{
-		case BattleResult.Menu.BuildDeck:
-			yield return StartCoroutine(CoroutineMenuReturnBuildDeck());
-			break;
-		case BattleResult.Menu.BattleModeSelect:
-			yield return StartCoroutine(CoroutineMenuReturnBattleModeSelect());
-			break;
-		case BattleResult.Menu.DungeonSelect:
-			yield return StartCoroutine(CoroutineMenuReturnDungeonSelect());
-			break;
-		default:
-			yield return StartCoroutine(CoroutineMenuReturnMapMain());
-			break;
+			case BattleResult.Menu.BuildDeck:
+				yield return StartCoroutine(CoroutineMenuReturnBuildDeck());
+				break;
+			case BattleResult.Menu.BattleModeSelect:
+				yield return StartCoroutine(CoroutineMenuReturnBattleModeSelect());
+				break;
+			case BattleResult.Menu.DungeonSelect:
+				yield return StartCoroutine(CoroutineMenuReturnDungeonSelect());
+				break;
+			default:
+				yield return StartCoroutine(CoroutineMenuReturnMapMain());
+				break;
 		}
 		if (LogoPanel != null)
 		{
@@ -410,6 +456,19 @@ public class MenuController : ReloadHandler
 	public void SwitchToMainMenu()
 	{
 		TransitionState(MainMenuShow, MenuStates.MainMenu);
+
+		PlayerInfoScript pinfo = PlayerInfoScript.GetInstance();
+		bool tutorialPendiente = pinfo != null && !pinfo.IsCalendarUnlocked();
+
+		if (SkipTutorialButton != null)
+		{
+			SkipTutorialButton.SetActive(tutorialPendiente);
+			if (tutorialPendiente)
+			{
+				SLOTGameSingleton<SLOTUI>.GetInstance().AddInputEnabler(SkipTutorialButton, false, false, 0f);
+			}
+		}
+
 		StartCoroutine(MainMenuItems());
 	}
 
@@ -446,6 +505,13 @@ public class MenuController : ReloadHandler
 		if (null != CalendarShow && null != instance && instance.HasUnclaimedCalendarGift())
 		{
 			TFUtils.DebugLog("Will show calendar", "calendar");
+
+			// EFECTO INVERSO: Si el calendario se va a mostrar, ocultamos el botón de saltar tutorial
+			if (SkipTutorialButton != null)
+			{
+				SkipTutorialButton.SetActive(false);
+			}
+
 			StartCoroutine(ShowCalendar());
 			return true;
 		}
@@ -514,9 +580,13 @@ public class MenuController : ReloadHandler
 		PlayerInfoScript pinfo = PlayerInfoScript.GetInstance();
 		if (!(null == pinfo) && pinfo.IsCalendarUnlocked())
 		{
-			UICamera.useInputEnabler = true;
-			yield return KFFRequestorController.GetInstance().ShowContentCoroutine(placement, waitSecs);
-			UICamera.useInputEnabler = false;
+			KFFRequestorController reqController = KFFRequestorController.GetInstance();
+			if (reqController != null)
+			{
+				UICamera.useInputEnabler = true;
+				yield return reqController.ShowContentCoroutine(placement, waitSecs);
+				UICamera.useInputEnabler = false;
+			}
 			KFFUpsightVGController upsightController = KFFUpsightVGController.GetInstance();
 			while (upsightController != null && upsightController.IsPlacementInProgress)
 			{
@@ -524,6 +594,7 @@ public class MenuController : ReloadHandler
 			}
 		}
 	}
+
 
 	public void SwitchToBattle()
 	{
@@ -658,11 +729,11 @@ public class MenuController : ReloadHandler
 
 	public void SwitchToQuit()
 	{
-        if (!QuitDialog.activeSelf)
-        {
-            QuitDialog.SetActive(true);
-        }
-        TransitionState(MenuStates.None);
+		if (!QuitDialog.activeSelf)
+		{
+			QuitDialog.SetActive(true);
+		}
+		TransitionState(MenuStates.None);
 	}
 
 	private IEnumerator SwitchToMessages(float wait = 0f)
@@ -693,42 +764,42 @@ public class MenuController : ReloadHandler
 	{
 		switch (MenuState)
 		{
-		case MenuStates.Wait:
-			DoTweens(WaitHide);
-			break;
-		case MenuStates.Start:
-			DoTweens(StartHide);
-			break;
-		case MenuStates.MainMenu:
-			DoTweens(MainMenuHide);
-			break;
-		case MenuStates.Options:
-			DoTweens(OptionsHide);
-			break;
-		case MenuStates.Market:
-			DoTweens(MarketHide);
-			break;
-		case MenuStates.Gacha:
-			DoTweens(GachaHide);
-			break;
-		case MenuStates.Battle:
-			DoTweens(BattleHide);
-			break;
-		case MenuStates.Dungeon:
-			DoTweens(DungeonHide);
-			break;
-		case MenuStates.Deck:
-			DoTweens(DeckHide);
-			break;
-		case MenuStates.Update:
-			DoTweens(UpdateHide);
-			break;
-		case MenuStates.Messages:
-			DoTweens(MessagesHide);
-			break;
-		case MenuStates.AcceptPolicies:
-			DoTweens(AcceptPoliciesHide);
-			break;
+			case MenuStates.Wait:
+				DoTweens(WaitHide);
+				break;
+			case MenuStates.Start:
+				DoTweens(StartHide);
+				break;
+			case MenuStates.MainMenu:
+				DoTweens(MainMenuHide);
+				break;
+			case MenuStates.Options:
+				DoTweens(OptionsHide);
+				break;
+			case MenuStates.Market:
+				DoTweens(MarketHide);
+				break;
+			case MenuStates.Gacha:
+				DoTweens(GachaHide);
+				break;
+			case MenuStates.Battle:
+				DoTweens(BattleHide);
+				break;
+			case MenuStates.Dungeon:
+				DoTweens(DungeonHide);
+				break;
+			case MenuStates.Deck:
+				DoTweens(DeckHide);
+				break;
+			case MenuStates.Update:
+				DoTweens(UpdateHide);
+				break;
+			case MenuStates.Messages:
+				DoTweens(MessagesHide);
+				break;
+			case MenuStates.AcceptPolicies:
+				DoTweens(AcceptPoliciesHide);
+				break;
 		}
 		List<GameObject> list = new List<GameObject>();
 		if (MenuState != MenuStates.Wait)

@@ -34,7 +34,7 @@ public class OptionsScript : MonoBehaviour
 		if (null != AgeReset)
 		{
 			AgeReset.SetActive(true);
-			AgeReset.GetComponentInChildren<UILabel>().text = "Logout";
+			AgeReset.GetComponentInChildren<UILabel>().text = "Salir";
 		}
 	}
 

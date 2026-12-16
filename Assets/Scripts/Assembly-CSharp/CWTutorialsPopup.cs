@@ -183,6 +183,13 @@ public class CWTutorialsPopup : MonoBehaviour
 		}
 		if (tutorialInfo.UseInputEnabler)
 		{
+			// Permite que el botón SkipTutorialButton siga funcionando durante el tutorial
+			GameObject skipBtn = GameObject.Find("SkipTutorialButton");
+			if (skipBtn != null && skipBtn.activeInHierarchy)
+			{
+				SLOTGameSingleton<SLOTUI>.GetInstance().AddInputEnabler(skipBtn, false, false, 0f);
+			}
+
 			UICamera.useInputEnabler = true;
 		}
 		TutorialMonitor.Instance.OnTutorialStarted(tutorialInfo, popup);
@@ -211,7 +218,7 @@ public class CWTutorialsPopup : MonoBehaviour
 		{
 			//audioClip = SLOTGameSingleton<SLOTResourceManager>.GetInstance().LoadResource("VO/Tutorial/" + info.VOClip) as AudioClip;
 			audioClip = Resources.Load("VO/Tutorial/" + info.VOClip, typeof(AudioClip)) as AudioClip;
-            TutorialMonitor.Instance.PlayAudioForTutorial(audioClip, delay);
+			TutorialMonitor.Instance.PlayAudioForTutorial(audioClip, delay);
 			if (audioClip != null)
 			{
 				VOClip = audioClip;
@@ -270,8 +277,8 @@ public class CWTutorialsPopup : MonoBehaviour
 
 	private GameObject CreatePopup(TutorialInfo info)
 	{
-        //UnityEngine.Object original = SLOTGameSingleton<SLOTResourceManager>.GetInstance().LoadResource("MenuItems/Tutorial_Popup");
-        GameObject original = Instantiate(Resources.Load("menuitems/Tutorial_Popup", typeof(GameObject))) as GameObject;
+		//UnityEngine.Object original = SLOTGameSingleton<SLOTResourceManager>.GetInstance().LoadResource("MenuItems/Tutorial_Popup");
+		GameObject original = Instantiate(Resources.Load("menuitems/Tutorial_Popup", typeof(GameObject))) as GameObject;
 		GameObject gameObject = original;
 		gameObject.name = gameObject.name + "_" + info.TutorialID;
 		gameObject.SendMessage("Reset");
@@ -472,12 +479,12 @@ public class CWTutorialsPopup : MonoBehaviour
 	private GameObject CreatePointer(TutorialInfo.PointerInfo pinfo)
 	{
 		//UnityEngine.Object original = SLOTGameSingleton<SLOTResourceManager>.GetInstance().LoadResource("menuitems/Tutorial_Arrow");
-		GameObject original = Instantiate(Resources.Load("menuitems/Tutorial_Arrow", typeof(GameObject))) as GameObject; 
+		GameObject original = Instantiate(Resources.Load("menuitems/Tutorial_Arrow", typeof(GameObject))) as GameObject;
 		GameObject gameObject = null;
 		if (!pinfo.Hide || pinfo.ScaleTarget)
 		{
 			gameObject = original as GameObject;
-			
+
 			gameObject.name += pinfo.PointerTarget;
 			Transform transform = FindSpriteGroup(gameObject);
 			if (!pinfo.Hide)
@@ -581,33 +588,33 @@ public class CWTutorialsPopup : MonoBehaviour
 		}
 		switch (position)
 		{
-		case "RightTop":
-			result = new Vector3(0f, 0f, (!flag) ? 30f : num);
-			break;
-		case "LeftTop":
-			result = new Vector3(0f, 0f, (!flag) ? 150f : num);
-			break;
-		case "RightBottom":
-			result = new Vector3(0f, 0f, (!flag) ? (-30f) : num);
-			break;
-		case "LeftBottom":
-			result = new Vector3(0f, 0f, (!flag) ? (-150f) : num);
-			break;
-		case "Top":
-			result = new Vector3(0f, 0f, (!flag) ? 90f : num);
-			break;
-		case "Bottom":
-			result = new Vector3(0f, 0f, (!flag) ? 270f : num);
-			break;
-		case "Left":
-			result = new Vector3(0f, 0f, (!flag) ? 180f : num);
-			break;
-		case "Right":
-			result = new Vector3(0f, 0f, (!flag) ? 0f : num);
-			break;
-		default:
-			result = new Vector3(0f, 0f, (!flag) ? 0f : num);
-			break;
+			case "RightTop":
+				result = new Vector3(0f, 0f, (!flag) ? 30f : num);
+				break;
+			case "LeftTop":
+				result = new Vector3(0f, 0f, (!flag) ? 150f : num);
+				break;
+			case "RightBottom":
+				result = new Vector3(0f, 0f, (!flag) ? (-30f) : num);
+				break;
+			case "LeftBottom":
+				result = new Vector3(0f, 0f, (!flag) ? (-150f) : num);
+				break;
+			case "Top":
+				result = new Vector3(0f, 0f, (!flag) ? 90f : num);
+				break;
+			case "Bottom":
+				result = new Vector3(0f, 0f, (!flag) ? 270f : num);
+				break;
+			case "Left":
+				result = new Vector3(0f, 0f, (!flag) ? 180f : num);
+				break;
+			case "Right":
+				result = new Vector3(0f, 0f, (!flag) ? 0f : num);
+				break;
+			default:
+				result = new Vector3(0f, 0f, (!flag) ? 0f : num);
+				break;
 		}
 		return result;
 	}

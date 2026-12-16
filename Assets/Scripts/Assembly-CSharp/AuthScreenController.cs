@@ -75,7 +75,7 @@ public class AuthScreenController : MonoBehaviour
 			}
 		};
 
-		StartCoroutine(CoroutineShowPopup(error +"\nRetry?", clickCallback));
+		StartCoroutine(CoroutineShowPopup(error +"\n¿Continuar?", clickCallback));
 	}
 
     private void OnPlayerCreateAccount()
@@ -203,7 +203,7 @@ public class AuthScreenController : MonoBehaviour
                 }
             };
 
-            StartCoroutine(CoroutineShowPopup("No username or password provided.\nRetry?", clickCallback));
+            StartCoroutine(CoroutineShowPopup("No se ha proporcionado nombre de usuario ni contraseña. ¿Desea proporcionarlos?", clickCallback));
 
         }
         else

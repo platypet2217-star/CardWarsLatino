@@ -223,4 +223,20 @@ public class TutorialManager : ILoadable
 			}
 		}
 	}
+
+	public void CompleteAllTutorials()
+	{
+		PlayerInfoScript playerInfo = PlayerInfoScript.GetInstance();
+		if (playerInfo == null) return;
+
+		foreach (KeyValuePair<string, TutorialInfo> entry in tutorials)
+		{
+			markTutorialCompleted(entry.Key);
+			if (entry.Value != null && !string.IsNullOrEmpty(entry.Value.Flow))
+			{
+				markTutorialCompleted(entry.Value.Flow);
+			}
+		}
+		playerInfo.Save();
+	}
 }
